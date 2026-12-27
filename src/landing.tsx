@@ -98,7 +98,7 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
       </section>
 
       <section className="how">
-        <div className="how-photo"><img loading="lazy" src={room.before} alt="" /></div>
+        <div className="how-photo"><img src={room.before} alt="" /></div>
         <div>
           <h2>Do it before you unpack.</h2>
           <ol>
@@ -144,7 +144,7 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
       </section>
 
       <section className="last">
-        <img loading="lazy" src={room.before} alt="" />
+        <img src={room.before} alt="" />
         <h2>The rooms are only empty once. <span>Protect your {short}.</span></h2>
         {cta}
       </section>

@@ -8,7 +8,7 @@ const Crop = ({ room, mark, later }: { room: ShowRoom; mark: Mark; later?: boole
   const style = { width: `${(room.size[0] / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` };
   return (
     <span className="crop" style={{ aspectRatio: `${w} / ${h}` }}>
-      <img loading="lazy" src={later ? room.after : room.before} alt="" style={style} />
+      <img src={later ? room.after : room.before} alt="" style={style} />
     </span>
   );
 };
