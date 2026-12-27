@@ -2,11 +2,10 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { sealMessage, type Seal } from "../shared/seal";
-import type { Config, Method } from "../shared/types";
-import { assertPaid, methodsFor, openCheckout, PaymentError, priceNgn, priceUsd, type Env } from "./payments";
+import type { Config } from "../shared/types";
+import { assertPaid, canPay, openCheckout, PaymentError, priceUsd, type Env } from "./payments";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const CHECKOUT_ID = /^[\w-]{6,100}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|lighthouse/i;
 
@@ -40,42 +39,35 @@ app.use("/api/*", bodyLimit({ maxSize: 4096 }));
 
 app.get("/api/config", async (c) => {
   const { env } = c;
-  const usd = `$${priceUsd(env)}`;
   c.header("Cache-Control", "no-store");
   return c.json({
-    price: usd,
+    price: `$${priceUsd(env)}`,
     publicKey: (await keys(env)).publicKey,
-    methods: methodsFor(env, c.get("place").country).map((id) => ({
-      id,
-      price: id === "bachs_transfer" ? `₦${priceNgn(env).toLocaleString("en-NG")}` : usd,
-    })),
+    canPay: canPay(env),
     supportEmail: env.SUPPORT_EMAIL ?? "",
   } satisfies Config);
 });
 
 app.post("/api/checkout", async (c) => {
-  const body = await c.req.json<{ homeId?: unknown; method?: unknown } | null>().catch(() => null);
+  const body = await c.req.json<{ homeId?: unknown } | null>().catch(() => null);
   if (typeof body?.homeId !== "string" || !UUID.test(body.homeId)) return c.json({ error: "Unknown home." }, 400);
-  if (!methodsFor(c.env, c.get("place").country).includes(body.method as Method))
-    return c.json({ error: "That way to pay isn't available. Please choose another." }, 400);
-  return c.json({ url: await openCheckout(c.env, body.method as Method, body.homeId) });
+  if (!canPay(c.env)) return c.json({ error: "Payments aren't switched on yet." }, 400);
+  return c.json({ url: await openCheckout(c.env, body.homeId) });
 });
 
 // one payment covers one home, so the home the payment was made for has to match.
-// nothing is stored here: the provider holds the payment, and the file holds the seal
+// nothing is stored here: Polar holds the payment, and the file holds the seal
 app.post("/api/seal", async (c) => {
   const body = await c.req.json<Record<string, unknown> | null>().catch(() => null);
-  const { homeId, hash } = body ?? {};
-  const { provider, id } = (body?.payment ?? {}) as Record<string, unknown>;
+  const { homeId, hash, payment } = body ?? {};
   if (
     typeof homeId !== "string" || !UUID.test(homeId) ||
     typeof hash !== "string" || !HASH.test(hash) ||
-    (provider !== "polar" && provider !== "bachs") ||
-    typeof id !== "string" || !(provider === "polar" ? UUID : CHECKOUT_ID).test(id)
+    typeof payment !== "string" || !UUID.test(payment)
   )
     return c.json({ error: "Something was missing from that request." }, 400);
 
-  await assertPaid(c.env, { provider, id }, homeId);
+  await assertPaid(c.env, payment, homeId);
 
   const sealedAt = new Date().toISOString();
   const signature = await crypto.subtle.sign(

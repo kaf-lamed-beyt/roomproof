@@ -1,4 +1,3 @@
-import type { Payment } from "../../shared/types";
 
 export type Phase = "in" | "out";
 
@@ -27,7 +26,7 @@ export interface Home {
   address: string;
   people: string;
   rooms: Room[];
-  payment?: Payment;
+  payment?: string; // the Polar checkout that paid for it
   // when each report was last sealed, and what was in it, to tell if it's changed since
   sealed?: Partial<Record<Phase, { at: string; contents: string }>>;
   updatedAt: string;

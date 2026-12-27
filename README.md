@@ -12,9 +12,9 @@ Making a report and downloading a watermarked draft is free. Sealing costs one p
 
 ## How it works
 
-* A small Cloudflare Worker serves the site and the API. There are no accounts and there's no database: the payment
-  provider keeps the payment, the PDF keeps the seal, and the browser keeps the home.
-* The PDF is built in the browser. The Worker asks Polar or BACHS whether the home is paid for, every time, then signs
+* A small Cloudflare Worker serves the site and the API. There are no accounts and there's no database: Polar
+  keeps the payment, the PDF keeps the seal, and the browser keeps the home.
+* The PDF is built in the browser. The Worker asks Polar whether the home is paid for, every time, then signs
   the PDF's SHA-256 and the current time. A refunded payment can't seal. A partly refunded one still can.
 * `/check` compares a PDF with its seal in the browser. It proves the file hasn't changed since it was sealed,
   not who took the photos or when.
@@ -38,18 +38,12 @@ Locally the city is looked up once, when the server starts, so restart it after 
 
 ## Take payments
 
-Each provider appears in the payment dialog once its keys are set. Either works alone.
-
-**Polar**
+Paying is switched on once both Polar keys are set.
 
 1. In the sandbox (https://sandbox.polar.sh/start), create a one-time product that costs the same as `PRICE_USD`.
 2. Create an access token with `checkouts:read`, `checkouts:write` and `orders:read`.
 3. Fill in `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`, then pay with card 4242 4242 4242 4242.
 4. To go live, repeat in the live dashboard and set `POLAR_API_URL=https://api.polar.sh`.
-
-**BACHS**
-
-Set `BACHS_SECRET_KEY`. Set `PRICE_NGN` too and visitors in Nigeria can pay by naira bank transfer.
 
 ## Deploy
 
@@ -63,9 +57,7 @@ The live site is https://howifoundit.com. Its address, price and support email a
    node scripts/keygen.mjs | cut -d= -f2- | npx wrangler secret put SEAL_PRIVATE_KEY
    ```
 
-4. Add the payment keys with `npx wrangler secret put <NAME>`: `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`, or `BACHS_SECRET_KEY`, or all of them. Use live keys, not sandbox ones.
-
-`PRICE_NGN` is optional. Add it under `vars` in `wrangler.jsonc`.
+4. Add the payment keys with `npx wrangler secret put <NAME>`: `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`. Use live keys, not sandbox ones.
 
 **Don't change the live `SEAL_PRIVATE_KEY` once reports have been sold.** The check page only knows the current key, so older
 reports would stop checking out. The public half below isn't secret, and with it the check page can be taught to accept
@@ -79,7 +71,7 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERLIfXFdLvw4Dk2YQnfBQP6ImpWGa4LLagYDar7DoZ+E2
 ## Known limits
 
 * A report sealed before a refund still checks out, because the seal lives in the file.
-* A chargeback only blocks sealing if the provider reports it as a refund.
+* A chargeback only blocks sealing if Polar reports it as a refund.
 * Anyone holding a sealed PDF can reopen it and seal a new version, which carries its own later time.
 
 ## Report fonts

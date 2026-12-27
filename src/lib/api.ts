@@ -1,5 +1,5 @@
 import { sealMessage, splitSeal, type Seal } from "../../shared/seal";
-import type { Config, Method, Payment } from "../../shared/types";
+import type { Config } from "../../shared/types";
 import { BRAND } from "../../shared/brand";
 import { sha256 } from "./photo";
 
@@ -29,9 +29,8 @@ export const getConfig = () =>
     throw err;
   }));
 
-export const startCheckout = (homeId: string, method: Method) =>
-  call<{ url: string }>("checkout", { homeId, method });
-export const requestSeal = (body: { homeId: string; payment: Payment; hash: string }) =>
+export const startCheckout = (homeId: string) => call<{ url: string }>("checkout", { homeId });
+export const requestSeal = (body: { homeId: string; payment: string; hash: string }) =>
   call<Seal>("seal", body);
 
 const fromBase64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));

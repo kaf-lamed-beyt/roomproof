@@ -9,7 +9,7 @@ export const FinePrint = () => (
     <p>A report is evidence, not a ruling. Whoever settles your dispute decides how much weight it gets. {BRAND} isn't legal advice.</p>
     <h2>Your photos and details</h2>
     <p>Photos, addresses, names and notes stay in your browser. They're never sent to us. To seal a report we receive a fingerprint of the file, which can't be turned back into the file, plus a random code for the home and your payment's reference.</p>
-    <p>Payments are handled by <a href="https://polar.sh" target="_blank" rel="noreferrer">Polar</a> or <a href="https://bachs.io" target="_blank" rel="noreferrer">BACHS</a>, whichever you choose. They collect what they need to take the payment. We never see your card number.</p>
+    <p>Payments are handled by <a href="https://polar.sh" target="_blank" rel="noreferrer">Polar</a>. It collects what it needs to take the payment. We never see your card number.</p>
     <p>The start page names your city by guessing it from your internet connection. We don't store it, and we don't ask your device where it is.</p>
     <h2>Refunds</h2>
     <p>Once a payment is refunded it no longer covers the home, so new reports can't be sealed with it. A PDF you sealed before the refund still checks out.</p>

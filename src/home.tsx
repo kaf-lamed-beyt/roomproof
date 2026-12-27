@@ -142,7 +142,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
   const state = sealState(home, phase);
   const next = home.rooms.find((r) => !photosFor(r, phase).length);
   const paid = home.payment && !payAgain;
-  const canSeal = Boolean(paid || config?.methods.length);
+  const canSeal = Boolean(paid || config?.canPay);
 
   // the pdf code is big, so it only loads when someone makes or opens a report
   const report = async (draft: boolean) => (await import("./lib/pdf")).buildReport(latest.current!, phase, draft, `${location.origin}/check`);
@@ -172,7 +172,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
       save(sealed);
     } catch (err) {
       // refunded, failed, or not found, so offer payment again. the old payment stays on
-      // the home until a new one replaces it, in case the provider got it wrong
+      // the home until a new one replaces it, in case Polar got it wrong
       if (err instanceof ApiError && err.status === 402) setPayAgain(true);
       throw err;
     }
@@ -223,7 +223,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
           </div>
           <p className="hint">
             {paid ? "This home is paid for. Seal as often as you need."
-              : config && !config.methods.length ? "Sealing isn't switched on yet. You can still download a draft."
+              : config && !config.canPay ? "Sealing isn't switched on yet. You can still download a draft."
               : `${config?.price ?? "$9"} once covers both reports for this home.`}
           </p>
         </aside>

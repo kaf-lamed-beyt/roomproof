@@ -31,16 +31,15 @@ export const Link = ({ to, ...rest }: { to: string } & React.AnchorHTMLAttribute
 
 const HOME = /^\/home\/([\w-]+)$/;
 
-// the payment pages send buyers back to /home/<id>?via=…&checkout_id=…
+// Polar sends buyers back to /home/<id>?checkout_id=…
 const takePayment = async () => {
   const query = new URLSearchParams(location.search);
   const id = HOME.exec(location.pathname)?.[1];
-  const via = query.get("via");
   const checkoutId = query.get("checkout_id");
-  if (!id || !checkoutId || (via !== "polar" && via !== "bachs")) return;
+  if (!id || !checkoutId) return;
   const home = await loadHome(id);
   if (home) {
-    await saveHome({ ...home, payment: { provider: via, id: checkoutId } });
+    await saveHome({ ...home, payment: checkoutId });
     toast("Thanks. Your report is ready to seal.");
   }
   history.replaceState(null, "", `/home/${id}`);
