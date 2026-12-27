@@ -52,8 +52,6 @@ const niceDate = (text: string) => {
   const long = date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return time ? `${long}, ${time}` : long;
 };
-const caption = (photo: Photo) =>
-  photo.takenAt ? niceDate(photo.takenAt) : `Added ${niceDate(photo.addedAt.slice(0, 10))}. No camera time`;
 
 const some = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
@@ -317,7 +315,7 @@ export const buildReport = async (home: Home, phase: Phase, draft: boolean, chec
         if (cell) {
           const size = measure(cell.image);
           w.picture(cell.image, x, w.y, size.width, size.height, 6);
-          await w.line(caption(cell.photo), x, w.y - height - 13, 8.5, { color: SOFT });
+          if (cell.photo.takenAt) await w.line(niceDate(cell.photo.takenAt), x, w.y - height - 13, 8.5, { color: SOFT });
         } else if (phase === "out") {
           w.box(x, w.y, COL, height, 6, EMPTY);
           await w.line(n ? "No move-out photo of this" : "No move-in photo of this", x + 14, w.y - 24, 9.5, { color: SOFT });

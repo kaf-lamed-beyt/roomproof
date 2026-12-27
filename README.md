@@ -59,6 +59,8 @@ The live site is https://howifoundit.com. Its address, price and support email a
 
 4. Add the payment keys with `npx wrangler secret put <NAME>`: `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`. Use live keys, not sandbox ones.
 
+Pushing to `master` also deploys the live site, through Cloudflare's GitHub connection.
+
 **Don't change the live `SEAL_PRIVATE_KEY` once reports have been sold.** The check page only knows the current key, so older
 reports would stop checking out. The public half below isn't secret, and with it the check page can be taught to accept
 reports from an old key.
@@ -67,6 +69,25 @@ reports from an old key.
 Live public key, since 27 December 2026
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERLIfXFdLvw4Dk2YQnfBQP6ImpWGa4LLagYDar7DoZ+E28NUMvH7N/NxTstWLi6lai/K3OAg+xAOnYQj55oco8g==
 ```
+
+### Staging
+
+https://staging.howifoundit.com is a separate Worker (`howifoundit-staging`) for trying payments. It uses Polar's sandbox and the
+practice keys from `.env`, and its seals don't pass the live site's check.
+
+Pushing to `dev` deploys it. In Cloudflare, that Worker builds the `dev` branch with `pnpm run build:staging`, then
+`npx wrangler deploy`. `pnpm run deploy:staging` does the same from your computer. When staging looks right, merge `dev` into
+`master` to put it live.
+
+Whenever a practice key changes, copy the practice keys over:
+
+```bash
+grep -E '^(SEAL_PRIVATE_KEY|POLAR_ACCESS_TOKEN|POLAR_PRODUCT_ID)=' .env | npx wrangler secret bulk --name howifoundit-staging
+```
+
+### The picture shown when the link is shared
+
+It's `public/og.jpg`, drawn from `scripts/og.html`. Change that, then run `node scripts/og.mjs`.
 
 ## Known limits
 

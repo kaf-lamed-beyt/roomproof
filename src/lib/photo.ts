@@ -44,5 +44,5 @@ export const readPhoto = async (file: File, phase: Phase, pairOf?: string): Prom
   };
 };
 
-export const photoTime = (photo: Photo) =>
-  photo.takenAt ? `Taken ${photo.takenAt}` : `Added ${photo.addedAt.slice(0, 10)}, no camera time`;
+// empty when the camera didn't save a time
+export const photoTime = (photo: Photo) => (photo.takenAt ? `Taken ${photo.takenAt}` : "");
