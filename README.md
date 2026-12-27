@@ -1,6 +1,6 @@
 # How I Found It
 
-Photo reports for moving in and out of a rented home. People photograph each room at move-in and
+Photo reports for moving in and out of a rented home. People snap each room at move-in and
 again at move-out, and pay once per home for a sealed PDF that shows both side by side.
 
 The name is a working title. To change it, edit `shared/brand.ts` and `name` in `wrangler.jsonc`.

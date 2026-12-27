@@ -121,7 +121,7 @@ export const Homes = ({ onStart }: { onStart: () => void }) => {
   if (!homes.length)
     return (
       <section className="card blank">
-        <h1>Got the keys? <span>Photograph it before the boxes come in.</span></h1>
+        <h1>Got the keys? <span>Snap it before the boxes come in.</span></h1>
         <p className="muted">Add the home you're moving into. If you made a report before, open its PDF to carry on.</p>
         <div className="row"><button className="primary" onClick={onStart}><PlusIcon size={18} weight="bold" />Add a home</button>{opener}</div>
       </section>

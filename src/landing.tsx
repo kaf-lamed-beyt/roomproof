@@ -217,7 +217,7 @@ export const Landing = ({
           <h2>Do it before you unpack.</h2>
           <ol>
             <li>
-              <h3>Photograph each room</h3>
+              <h3>Snap each room</h3>
               <p>
                 We set up the list of rooms. You add photos and note anything
                 marked, broken or missing.
