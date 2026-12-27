@@ -71,7 +71,7 @@ export const App = () => {
     <footer>
       <span>{BRAND}</span>
       {!pitch && <Link to="/welcome">How it works</Link>}
-      <Link to="/fine-print">Privacy and what a seal proves</Link>
+      <Link to="/fine-print">Privacy and refunds</Link>
       {config?.supportEmail && <a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>}
     </footer>
   );
@@ -105,7 +105,7 @@ export const App = () => {
           <main>
             {homeId ? <HomePage key={homeId} id={homeId} config={config} />
               : path === "/check" ? <Check />
-              : path === "/fine-print" ? <FinePrint />
+              : path === "/fine-print" ? <FinePrint email={config?.supportEmail} />
               : <Homes onStart={start} />}
           </main>
           {footer}

@@ -49,8 +49,9 @@ app.get("/api/config", async (c) => {
 });
 
 app.post("/api/checkout", async (c) => {
-  const body = await c.req.json<{ homeId?: unknown } | null>().catch(() => null);
+  const body = await c.req.json<{ homeId?: unknown; agreed?: unknown } | null>().catch(() => null);
   if (typeof body?.homeId !== "string" || !UUID.test(body.homeId)) return c.json({ error: "Unknown home." }, 400);
+  if (body.agreed !== true) return c.json({ error: "Please agree to the refund policy first." }, 400);
   if (!canPay(c.env)) return c.json({ error: "Payments aren't switched on yet." }, 400);
   return c.json({ url: await openCheckout(c.env, body.homeId) });
 });

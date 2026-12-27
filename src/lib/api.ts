@@ -29,7 +29,7 @@ export const getConfig = () =>
     throw err;
   }));
 
-export const startCheckout = (homeId: string) => call<{ url: string }>("checkout", { homeId });
+export const startCheckout = (homeId: string) => call<{ url: string }>("checkout", { homeId, agreed: true });
 export const requestSeal = (body: { homeId: string; payment: string; hash: string }) =>
   call<Seal>("seal", body);
 

@@ -49,7 +49,8 @@ export const openCheckout = async (env: Env, homeId: string): Promise<string> =>
       products: [env.POLAR_PRODUCT_ID],
       // Polar swaps in the id, so the braces have to stay as they are
       success_url: `${env.APP_URL.replace(/\/$/, "")}/home/${homeId}?checkout_id={CHECKOUT_ID}`,
-      metadata: { home_id: homeId },
+      // kept with the payment, in case someone disputes it
+      metadata: { home_id: homeId, agreed_no_refund_once_sealed: new Date().toISOString() },
     }),
   });
   if (!checkout) throw unreachable();
