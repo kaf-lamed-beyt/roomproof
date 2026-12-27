@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "rm -f node_modules/.mf/cf.json && vite preview",
     "deploy": "pnpm build && wrangler deploy",
+    "build:staging": "CLOUDFLARE_ENV=staging pnpm build",
+    "deploy:staging": "pnpm build:staging && wrangler deploy",
     "keygen": "node scripts/keygen.mjs"
   },
   "dependencies": {

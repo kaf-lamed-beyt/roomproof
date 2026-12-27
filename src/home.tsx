@@ -26,9 +26,9 @@ const usePicture = (photo: Photo) => {
 const Thumb = ({ photo, onOpen }: { photo: Photo; onOpen: () => void }) => {
   const url = usePicture(photo);
   return (
-    <button className="thumb" onClick={onOpen} aria-label={`Open ${phaseName[photo.phase].toLowerCase()} photo. ${photoTime(photo)}`}>
+    <button className="thumb" onClick={onOpen} aria-label={`Open ${phaseName[photo.phase].toLowerCase()} photo. ${photoTime(photo)}`.trim()}>
       {url && <img src={url} alt="" />}
-      <span>{photo.takenAt ?? "No camera time"}</span>
+      {photo.takenAt && <span>{photo.takenAt}</span>}
     </button>
   );
 };
@@ -36,7 +36,7 @@ const Thumb = ({ photo, onOpen }: { photo: Photo; onOpen: () => void }) => {
 const Viewer = ({ photo, onRemove, onClose }: { photo: Photo; onRemove: () => void; onClose: () => void }) => (
   <Dialog title={`${phaseName[photo.phase]} photo`} onClose={onClose}>
     <img className="full" src={usePicture(photo) || undefined} alt={`${phaseName[photo.phase]} photo`} />
-    <p className="muted">{photoTime(photo)}</p>
+    {photo.takenAt && <p className="muted">{photoTime(photo)}</p>}
     <button className="danger" onClick={onRemove}><TrashIcon size={18} />Remove photo</button>
   </Dialog>
 );

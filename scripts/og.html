@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- the picture people see when the link is shared. to change it, edit this and run `node scripts/og.mjs` -->
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Geist; src: url(../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: Newsreader; src: url(../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2); font-weight: 200 800; }
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #1f4a3a; color: #fff; font-family: Geist; }
+  h1 { position: absolute; left: 58px; top: 52px; width: 690px; font: 430 136px/0.94 Newsreader; letter-spacing: -0.035em; }
+  .brand { position: absolute; left: 62px; bottom: 54px; display: flex; align-items: center; gap: 13px; font-weight: 600; font-size: 29px; letter-spacing: -0.02em; }
+  .brand img { width: 44px; border-radius: 11px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
+  .print { position: absolute; right: -84px; top: 64px; width: 500px; padding: 18px 18px 0; background: #fff; color: #1d1c1a; transform: rotate(5deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 30px 60px rgba(0, 0, 0, 0.35); }
+  .print div { position: relative; height: 470px; overflow: hidden; }
+  .print img { position: absolute; width: 1300px; left: -806px; top: -330px; }
+  .print p { height: 74px; display: flex; align-items: center; gap: 11px; font-weight: 600; font-size: 25px; letter-spacing: -0.01em; }
+  i { width: 14px; height: 14px; border-radius: 50%; background: #d9962f; }
+</style>
+<h1>“It was like that when I moved in.”</h1>
+<p class="brand"><img src="../public/icon.svg" />How I Found It</p>
+<div class="print">
+  <div><img src="../src/photos/lagos-before.jpg" /></div>
+  <p><i></i>Move-in day, 10:11</p>
+</div>

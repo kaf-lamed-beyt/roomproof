@@ -20,5 +20,17 @@
     "POLAR_API_URL": "https://api.polar.sh",
     "SUPPORT_EMAIL": "support@howifoundit.com"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // the test site: its own worker and keys, with Polar's sandbox so no payment is real
+  "env": {
+    "staging": {
+      "routes": [{ "pattern": "staging.howifoundit.com", "custom_domain": true }],
+      "vars": {
+        "APP_URL": "https://staging.howifoundit.com",
+        "PRICE_USD": "9",
+        "POLAR_API_URL": "https://sandbox-api.polar.sh",
+        "SUPPORT_EMAIL": "support@howifoundit.com"
+      }
+    }
+  }
 }
