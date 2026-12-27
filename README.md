@@ -69,6 +69,11 @@ The live site is https://howifoundit.com. Its address and price are in `wrangler
 * A chargeback only blocks sealing if the provider reports it as a refund.
 * Anyone holding a sealed PDF can reopen it and seal a new version, which carries its own later time.
 
+## Report fonts
+
+PDFs need plain font files, so `src/fonts` holds three made from the site's own by `src/fonts/make.py`.
+Letters they don't have are drawn by the browser and go in as a picture.
+
 ## Start page photos
 
 The rooms come from `src/lib/room.ts`, by country code, and the pictures are in `src/photos`.
