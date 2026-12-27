@@ -17,7 +17,8 @@
   "vars": {
     "APP_URL": "https://howifoundit.com",
     "PRICE_USD": "9",
-    "POLAR_API_URL": "https://api.polar.sh"
+    "POLAR_API_URL": "https://api.polar.sh",
+    "SUPPORT_EMAIL": "support@howifoundit.com"
   },
   "observability": { "enabled": true }
 }

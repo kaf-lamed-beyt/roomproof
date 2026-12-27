@@ -53,15 +53,28 @@ Set `BACHS_SECRET_KEY`. Set `PRICE_NGN` too and visitors in Nigeria can pay by n
 
 ## Deploy
 
-The live site is https://howifoundit.com. Its address and price are in `wrangler.jsonc`.
+The live site is https://howifoundit.com. Its address, price and support email are in `wrangler.jsonc`.
 
 1. `npx wrangler login`
 2. `pnpm run deploy`
-3. Add each key with `npx wrangler secret put <NAME>`: `SEAL_PRIVATE_KEY`, then `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`, or `BACHS_SECRET_KEY`, or all of them. Use live keys, not sandbox ones.
+3. Make the live seal key. This sends it to Cloudflare without saving or showing it. Never use the one in `.env`, which is only for practice.
 
-`PRICE_NGN` and `SUPPORT_EMAIL` are optional. Add them under `vars` in `wrangler.jsonc`.
+   ```bash
+   node scripts/keygen.mjs | cut -d= -f2- | npx wrangler secret put SEAL_PRIVATE_KEY
+   ```
 
-**Back up `SEAL_PRIVATE_KEY`.** If it's lost or changed, reports already sold stop checking out.
+4. Add the payment keys with `npx wrangler secret put <NAME>`: `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`, or `BACHS_SECRET_KEY`, or all of them. Use live keys, not sandbox ones.
+
+`PRICE_NGN` is optional. Add it under `vars` in `wrangler.jsonc`.
+
+**Don't change the live `SEAL_PRIVATE_KEY` once reports have been sold.** The check page only knows the current key, so older
+reports would stop checking out. The public half below isn't secret, and with it the check page can be taught to accept
+reports from an old key.
+
+```text
+Live public key, since 27 December 2026
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERLIfXFdLvw4Dk2YQnfBQP6ImpWGa4LLagYDar7DoZ+E28NUMvH7N/NxTstWLi6lai/K3OAg+xAOnYQj55oco8g==
+```
 
 ## Known limits
 
