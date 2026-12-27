@@ -14,10 +14,10 @@ const COL = (W - 2 * M - GAP) / 2;
 const BOX = 178;
 const ROW = BOX + 34;
 
-const INK = rgb(0.14, 0.12, 0.36);
-const SOFT = rgb(0.38, 0.37, 0.53);
-const LINE = rgb(0.82, 0.82, 0.89);
-const SHEET = { in: rgb(1, 0.886, 0.478), out: rgb(0.969, 0.702, 0.761) };
+const INK = rgb(0.114, 0.11, 0.102);
+const SOFT = rgb(0.4, 0.384, 0.361);
+const LINE = rgb(0.86, 0.85, 0.83);
+const SHEET = { in: rgb(0.953, 0.875, 0.725), out: rgb(0.8, 0.859, 0.906) };
 
 const DATA = PDFName.of("ConditionReportData");
 

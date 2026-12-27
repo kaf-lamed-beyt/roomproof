@@ -64,7 +64,7 @@ const polar = <T>(env: Env, path: string, init: RequestInit = {}) =>
 // the key decides the environment: sandbox keys only work on the sandbox host
 const bachs = <T>(env: Env, path: string, init: RequestInit = {}) =>
   call<T>(
-    "Bachs",
+    "BACHS",
     `${env.BACHS_API_URL || (env.BACHS_SECRET_KEY!.startsWith("sk_live_") ? "https://api.bachs.io" : "https://sandbox-api.bachs.io")}/v1/${path}`,
     env.BACHS_SECRET_KEY!,
     init,
@@ -95,14 +95,14 @@ export const openCheckout = async (env: Env, method: Method, homeId: string): Pr
         ? { currency: "NGN", amount: priceNgn(env).toFixed(2) }
         : { currency: "USD", amount: priceUsd(env).toFixed(2) },
       payment_method_types: [transfer ? "NGN_BANK_TRANSFER" : "USD_CARD"],
-      // Bachs adds checkout_id to this itself
+      // BACHS adds checkout_id to this itself
       success_url: `${app}/home/${homeId}?via=bachs`,
       cancel_url: `${app}/home/${homeId}`,
       reference,
       metadata: { home_id: homeId },
     }),
   });
-  if (!checkout) throw unreachable("Bachs");
+  if (!checkout) throw unreachable("BACHS");
   return checkout.checkout_url;
 };
 

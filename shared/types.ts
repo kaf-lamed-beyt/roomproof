@@ -1,4 +1,4 @@
-// how someone can pay. Bachs has two: a card in dollars, or a bank transfer in naira
+// how someone can pay. BACHS has two: a card in dollars, or a bank transfer in naira
 export type Method = "polar" | "bachs_card" | "bachs_transfer";
 
 export interface Payment {

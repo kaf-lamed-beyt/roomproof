@@ -121,11 +121,6 @@ export const Homes = ({ onStart }: { onStart: () => void }) => {
   if (!homes.length)
     return (
       <section className="card blank">
-        <svg viewBox="0 0 380 130" aria-hidden="true">
-          <path d="M10 118H370M150 118V18H230V118M162 30H218V118" /><path className="lit" d="M210 76V84" />
-          <path d="M262 118V84H306V118M262 94H306M278 84V118M306 118V98H338V118" />
-          <path d="M52 118V92H96V118M52 100H96M74 92V118" />
-        </svg>
         <h1>Got the keys? <span>Photograph it before the boxes come in.</span></h1>
         <p className="muted">Add the home you're moving into. If you made a report before, open its PDF to carry on.</p>
         <div className="row"><button className="primary" onClick={onStart}><PlusIcon size={18} weight="bold" />Add a home</button>{opener}</div>

@@ -1,58 +1,11 @@
-import { ArrowRightIcon, CameraIcon, EnvelopeSimpleIcon, SealCheckIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Clock, Curtains, DraftPaper, Envelope, Keys, Phone, SealedPapers, Umbrella } from "./scenes";
+import { useState, type ReactNode } from "react";
+import { Clock, Curtains, Envelope, Keys, MoveInSheet, PairSheet, Phone, Umbrella } from "./scenes";
+import { Slider } from "./slider";
 import { getPlace, isCity, moneyWords, saveCity } from "./lib/place";
+import { roomFor } from "./lib/room";
 
 const Heading = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="heading"><h2>{title}</h2><p>{children}</p></div>
-);
-
-// a front door that opens as you scroll, until the light behind it fills the page
-const Door = ({ children }: { children: ReactNode }) => {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = ref.current!;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const { top, height } = section.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -top / (height - innerHeight)));
-      section.style.setProperty("--swing", String(Math.min(1, p / 0.4)));
-      section.style.setProperty("--fill", String(Math.min(1, Math.max(0, (p - 0.3) / 0.4))));
-    };
-    const onScroll = () => { frame ||= requestAnimationFrame(update); };
-    update();
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
-    };
-  }, []);
-  return (
-    <section className="door" ref={ref}>
-      <div className="stage">
-        <p className="dusk">Day one. Before the boxes come in.</p>
-        <div className="light">{children}</div>
-        <div className="leaf" aria-hidden="true"><i /><i /><b /></div>
-        <div className="floor" aria-hidden="true" />
-      </div>
-    </section>
-  );
-};
-
-const Shot = ({ phase, title, note }: { phase: "in" | "out"; title: string; note: string }) => (
-  <figure className={`shot ${phase}`}>
-    <svg viewBox="0 0 320 200" aria-hidden="true">
-      <path d="M0 168H320M40 168V52H212V168M126 52V168M40 88H212M112 118V136M140 118V136" />
-      {phase === "in"
-        ? <path d="M240 168V128H296V168M240 142H296M268 128V168" />
-        : <path d="M252 168V132H288V168M270 132V104M270 112C254 110 250 98 252 88C266 90 270 100 270 112C270 98 278 88 290 86C290 100 284 110 270 112" />}
-      <path className="scratch" d="M158 106L190 132M168 104L196 126" />
-    </svg>
-    <figcaption><strong>{title}</strong>{note}</figcaption>
-  </figure>
 );
 
 const COMPARE = [
@@ -63,8 +16,8 @@ const COMPARE = [
 ];
 
 const faq = (money: string, price: string) => [
-  { Drawing: Umbrella, ask: `So I’ll definitely get my ${money} back?`, short: "No. Nobody honest can promise that.",
-    long: "What you’ll have is clear, dated evidence, and that’s what you’ll be asked for if you and your landlord disagree." },
+  { Drawing: Umbrella, ask: `Will I get my ${money} back?`, short: "If you didn’t damage anything, you should.",
+    long: "It’s your money, and you shouldn’t lose it over marks that were there before you. We can’t make a landlord pay up, but if yours tries to keep it, you’ll have dated photos that show how you found the place." },
   { Drawing: Envelope, ask: "Can’t I just email myself the photos?", short: "You can, and it beats doing nothing.",
     long: "But then it’s sixty loose pictures and your word for which wall is which. Here each photo sits under its room, beside its move-out match, in a file that shows if anyone has changed it." },
   { Drawing: Clock, ask: "I moved in weeks ago. Too late?", short: "No. Go and do it now.",
@@ -82,6 +35,7 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const { short, full } = moneyWords(country);
+  const room = roomFor(country);
 
   const move = () => {
     const next = draft.trim();
@@ -92,51 +46,43 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
     setEditing(false);
   };
 
-  const cta = (
-    <button className="cta" onClick={onStart}>Start your report<ArrowRightIcon size={20} weight="bold" /></button>
-  );
+  const cta = <button className="primary cta" onClick={onStart}>Start your report</button>;
 
   return (
     <main>
       <section className="hero">
-        <div>
-          <h1>
-            <span>{city ? `Renting in ${city}?` : "Just got the keys?"}</span>{" "}
-            <span>Protect your {short}.</span>
-          </h1>
-          <div className="under">
-            <p>
-              Photograph every room before you unpack. When you move out and your landlord points at a
-              scratch, you can show it was there on day one, and that nobody has touched the photos since.
-            </p>
-            {cta}
-            <div className="where">
-              {editing ? (
-                <form onSubmit={(e) => { e.preventDefault(); move(); }}>
-                  <input autoFocus aria-label="Your city" value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} placeholder="Your city" />
-                  <button>Change</button>
-                </form>
-              ) : (
-                <>Free to make, no account.{" "}
-                  <button className="text" onClick={() => { setDraft(""); setEditing(true); }}>{city ? `Not in ${city}?` : "Add your city"}</button>
-                </>
-              )}
-            </div>
-          </div>
+        <h1>{room.headline} <span>One year apart.</span></h1>
+        <p>
+          {city ? `Renting in ${city}?` : "Just got the keys?"} Photograph your place the day you move in and
+          again when you leave. If your landlord blames you for a mark that was always there, you can show them.
+        </p>
+        {cta}
+        <div className="where">
+          {editing ? (
+            <form onSubmit={(e) => { e.preventDefault(); move(); }}>
+              <input autoFocus aria-label="Your city" value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} placeholder="Your city" />
+              <button>Change</button>
+            </form>
+          ) : (
+            <>Free to make, no account.{" "}
+              <button className="text" onClick={() => { setDraft(""); setEditing(true); }}>{city ? `Not in ${city}?` : "Add your city"}</button>
+            </>
+          )}
         </div>
-        <SealedPapers />
       </section>
 
-      <Door>
-        <h2>Same scratch. A year apart.</h2>
-        <div className="shots">
-          <Shot phase="in" title="The day you moved in" note="Scratch on the right cupboard door." />
-          <Shot phase="out" title="The day you moved out" note="Same door, same scratch. Not yours to pay for." />
-        </div>
-        <p>Your report puts them next to each other, so anyone can see what changed and what didn’t.</p>
-      </Door>
+      <Slider room={room} />
 
-      <section className="compare">
+      <section className="document">
+        <PairSheet room={room} />
+        <div>
+          <h2>One document that settles it.</h2>
+          <p>Every photo sits beside its match, under the room it belongs to, with the note you wrote at the time.</p>
+          <p>When you’re done we seal the file. If anyone changes a photo, a word or the date after that, the check on this site fails. Your landlord can run that check for free.</p>
+        </div>
+      </section>
+
+      <section className="versus">
         <Heading title="“It was like that when I moved in.”">
           Everyone says it, so on its own it doesn’t count for much. Photos in your camera roll help. A
           report your landlord has had since day one helps a lot more.
@@ -152,14 +98,15 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
       </section>
 
       <section className="how">
-        <Heading title="Do it before you unpack.">
-          An empty room is the easiest it will ever be to photograph. Walk through once with your phone and you’re done until you leave.
-        </Heading>
-        <ol className="steps">
-          <li><CameraIcon size={26} /><h3>Photograph each room</h3><p>We set up the list of rooms. You add photos and note anything marked, broken or missing.</p></li>
-          <li><SealCheckIcon size={26} /><h3>Seal it that day</h3><p>You get a PDF with the date locked in. Change one photo or one word later and the check fails.</p></li>
-          <li><EnvelopeSimpleIcon size={26} /><h3>Send it to your landlord</h3><p>Now they’ve seen it too. On your last day, open the PDF and take the same photos again.</p></li>
-        </ol>
+        <div className="how-photo"><img loading="lazy" src={room.before} alt="" /></div>
+        <div>
+          <h2>Do it before you unpack.</h2>
+          <ol>
+            <li><h3>Photograph each room</h3><p>We set up the list of rooms. You add photos and note anything marked, broken or missing.</p></li>
+            <li><h3>Seal it that day</h3><p>You get a PDF with the date locked in. Change one photo or one word later and the check fails.</p></li>
+            <li><h3>Send it to your landlord</h3><p>Now they’ve seen it too. On your last day, open the PDF and take the same photos again.</p></li>
+          </ol>
+        </div>
       </section>
 
       <section className="pricing">
@@ -168,37 +115,37 @@ export const Landing = ({ price = "$9", onStart }: { price?: string; onStart: ()
         </Heading>
         <div className="plans">
           <div>
-            <DraftPaper />
-            <h3>The draft</h3>
-            <p className="figure">$0</p>
+            <div className="papers"><MoveInSheet room={room} draft /></div>
+            <h3>The draft <span>$0</span></h3>
             <p>Every room, photo and note in one PDF, with “draft” across each page. Good for seeing what you’ll get, or for your own records.</p>
           </div>
           <div>
-            <SealedPapers />
-            <h3>The sealed pair</h3>
-            <p className="figure">{price}<span>once, for the whole time you live there</span></p>
-            <p>One report for the day you get the keys and one for the day you hand them back, old and new photos side by side. Forgot a room? Add it and seal again for nothing. Your landlord can check it for free.</p>
+            <div className="papers pair-of"><MoveInSheet room={room} /><PairSheet room={room} small /></div>
+            <h3>The sealed pair <span>{price}</span></h3>
+            <p>Pay once for the whole time you live there. You get one report for the day you get the keys and one for the day you hand them back. Forgot a room? Add it and seal again for nothing.</p>
             {cta}
           </div>
         </div>
       </section>
 
       <section className="faq">
-        <Heading title="You’re probably wondering.">
-          The sort of thing you ask yourself on the floor of an empty home, eating out of the box because the plates are still packed somewhere.
-        </Heading>
+        <div>
+          <h2>You’re probably wondering.</h2>
+          <p>The sort of thing you ask yourself on the floor of an empty home, eating out of the box because the plates are still packed somewhere.</p>
+        </div>
         <div className="questions">
-          {faq(full, price).map(({ Drawing, ask, short, long }, i) => (
+          {faq(full, price).map(({ Drawing, ask, short: answer, long }, i) => (
             <details key={ask} name="faq" open={i === 0}>
-              <summary><Drawing /><span>{ask}</span></summary>
-              <div><h3>{short}</h3><p>{long}</p></div>
+              <summary>{ask}</summary>
+              <div><Drawing /><div><h3>{answer}</h3><p>{long}</p></div></div>
             </details>
           ))}
         </div>
       </section>
 
       <section className="last">
-        <h2>The rooms are empty once.</h2>
+        <img loading="lazy" src={room.before} alt="" />
+        <h2>The rooms are only empty once. <span>Protect your {short}.</span></h2>
         {cta}
       </section>
     </main>

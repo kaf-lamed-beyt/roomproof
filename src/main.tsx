@@ -1,5 +1,5 @@
-import "@fontsource-variable/schibsted-grotesk/index.css";
-import "@fontsource/dm-mono/400.css";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/newsreader/opsz.css";
 import "./styles.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./app";

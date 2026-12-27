@@ -5,8 +5,8 @@ import { Dialog } from "./ui";
 
 const METHODS: Record<Method, { name: string; how: string }> = {
   polar: { name: "Polar", how: "Card, billed in dollars" },
-  bachs_card: { name: "Bachs", how: "Card, billed in dollars" },
-  bachs_transfer: { name: "Bachs", how: "Bank transfer in naira" },
+  bachs_card: { name: "BACHS", how: "Card, billed in dollars" },
+  bachs_transfer: { name: "BACHS", how: "Bank transfer in naira" },
 };
 
 export const Pay = ({ homeId, address, config, saved, onClose }: {

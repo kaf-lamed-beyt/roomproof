@@ -1,43 +1,40 @@
 import type { ReactNode } from "react";
+import type { ShowRoom } from "./lib/room";
 
-// the PDF page people get, drawn small
-const Sheet = ({ phase, title, draft }: { phase: "in" | "out"; title: string; draft?: boolean }) => (
-  <svg className={`sheet ${phase}`} viewBox="0 0 210 280">
-    <path className="paper" d="M0 6a6 6 0 0 1 6-6h198a6 6 0 0 1 6 6v268a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z" />
-    <path className="band" d="M0 6a6 6 0 0 1 6-6h198a6 6 0 0 1 6 6v8H0z" />
-    <text x="16" y="42">{title}</text>
-    <path className="rule" d="M16 54H120M16 64H92" />
-    {[78, 172].map((y) => (
-      <g key={y}>
-        <path className="rule" d={`M16 ${y + 2}H56`} />
-        <rect className="photo" x="16" y={y + 10} width="85" height="66" rx="3" />
-        <rect className={`photo ${phase === "out" ? "match" : ""}`} x="109" y={y + 10} width="85" height="66" rx="3" />
-      </g>
+type Mark = ShowRoom["marks"][number];
+
+const Crop = ({ room, mark, later }: { room: ShowRoom; mark: Mark; later?: boolean }) => {
+  const [x, y, w, h] = mark.box;
+  const style = { width: `${(room.size[0] / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` };
+  return (
+    <span className="crop" style={{ aspectRatio: `${w} / ${h}` }}>
+      <img loading="lazy" src={later ? room.after : room.before} alt="" style={style} />
+    </span>
+  );
+};
+
+// the PDF pages people get
+export const PairSheet = ({ room, small }: { room: ShowRoom; small?: boolean }) => (
+  <div className={`sheet ${small ? "small" : ""}`} role="img" aria-label="An example page. Each move-in photo sits beside the same photo from move-out.">
+    <div className="sheet-head"><b>Living room</b><span>Move-out report</span></div>
+    <div className="sheet-row names"><span><i className="dot in" />Moved in</span><span><i className="dot out" />Moved out</span></div>
+    {room.marks.slice(0, small ? 2 : 3).map((mark) => (
+      <div className="sheet-row" key={mark.name}>
+        <div><Crop room={room} mark={mark} /><p>{mark.name}</p></div>
+        <div><Crop room={room} mark={mark} later /><p>No change</p></div>
+      </div>
     ))}
-    <path className="line" d="M28 154V110H88V154M58 110V154M22 154H95M120 154V110H180V154M150 110V154M114 154H188M36 248V206H70V248M53 206V248M36 227H70M124 248V222H176V248M124 222L132 206H168L176 222" />
-    <path className="mark" d="M70 128L82 140M75 126L85 136M162 128L174 140M167 126L177 136" />
-    {draft && <text className="stamp" x="105" y="168" transform="rotate(-24 105 158)">DRAFT</text>}
-  </svg>
+    <p className="sheet-foot">Sealed 27 December, 16:20</p>
+  </div>
 );
 
-const scallops = Array.from({ length: 48 }, (_, i) => {
-  const r = i % 2 ? 44 : 50;
-  const a = (i / 48) * Math.PI * 2;
-  return `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`;
-}).join("L");
-
-export const DraftPaper = () => (
-  <div className="papers one" aria-hidden="true"><Sheet phase="in" title="Move-in" draft /></div>
-);
-
-export const SealedPapers = () => (
-  <div className="papers two" aria-hidden="true">
-    <Sheet phase="out" title="Move-out" />
-    <Sheet phase="in" title="Move-in" />
-    <svg className="wax" viewBox="0 0 100 100">
-      <path d={`M${scallops}Z`} /><circle cx="50" cy="50" r="36" />
-      <text x="50" y="48">Sealed</text><text className="small" x="50" y="62">day one</text>
-    </svg>
+export const MoveInSheet = ({ room, draft }: { room: ShowRoom; draft?: boolean }) => (
+  <div className="sheet small" aria-hidden="true">
+    <div className="sheet-head"><b>Living room</b><span>Move-in report</span></div>
+    {[room.marks.slice(0, 2), room.marks.slice(2)].map((marks, i) => (
+      <div className="sheet-row" key={i}>{marks.map((mark) => <div key={mark.name}><Crop room={room} mark={mark} /><p>{mark.name}</p></div>)}</div>
+    ))}
+    {draft && <strong className="stamp">Draft</strong>}
   </div>
 );
 

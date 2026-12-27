@@ -8,10 +8,10 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/schibsted-grotesk':
+      '@fontsource-variable/geist':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource/dm-mono':
+      '@fontsource-variable/newsreader':
         specifier: ^6.0.0
         version: 6.0.0
       '@phosphor-icons/react':
@@ -322,11 +322,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/schibsted-grotesk@6.0.0':
-    resolution: {integrity: sha512-T95wOvhqQ7mWtPRVwMGatXC+76OEEqo3iYUDdftXa/GTsUo85ybDHL5MtzfmKxnEyFtU076nkB+ZKFWp53zYUw==}
+  '@fontsource-variable/geist@6.0.0':
+    resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
 
-  '@fontsource/dm-mono@6.0.0':
-    resolution: {integrity: sha512-knmW0cowFabJA93RJrzMz5rxobl29d4GfeU96w6DgW8zLBSgFMhj+qe/+BXs7lhRq2GrVwQXBwp7LncI6LGOkg==}
+  '@fontsource-variable/newsreader@6.0.0':
+    resolution: {integrity: sha512-53a46pzbL3PY1V5Rnt/XktWfhitOuTCPwz/4nK8LOdGt5F+D1ttG3a9mA77YkqdTWnjiG6sYWvDFhYzJQTkVYw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1425,9 +1425,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/schibsted-grotesk@6.0.0': {}
+  '@fontsource-variable/geist@6.0.0': {}
 
-  '@fontsource/dm-mono@6.0.0': {}
+  '@fontsource-variable/newsreader@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 
