@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roomproof",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // the start page goes through the worker so it can be told which city it's being read in
+    "run_worker_first": ["/api/*", "/", "/welcome"]
+  },
+  "observability": { "enabled": true }
+}
