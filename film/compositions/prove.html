@@ -1,0 +1,42 @@
+<template>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+#root { position: absolute; inset: 0; overflow: hidden; font: 400 16px/1.5 Geist, sans-serif; color: #1d1c1a; -webkit-font-smoothing: antialiased; }
+
+#wall2 { width: 1920px; height: 1080px; display: block; }
+#file { right: 90px; top: 316px; padding: 22px; width: 560px; white-space: normal; }
+#file .shot { height: 300px; border-radius: 20px; overflow: hidden; background: #fff; } #file img { display: block; width: 100%; margin-top: -58px; }
+#file b { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 38px; margin: 20px 10px 0; } #file p { font-size: 31px; color: #c3d3cb; margin: 4px 10px 6px; }
+#typing { left: 90px; top: 846px; display: flex; gap: 18px; padding: 38px 46px; } #typing i { width: 24px; height: 24px; border-radius: 50%; background: #97928a; }
+
+</style>
+<div id="root" data-composition-id="prove" data-width="1920" data-height="1080">
+  <img id="wall2" src="assets/img/hook.jpg" alt="">
+  <div class="msg them" id="p4" style="left:90px;top:560px;font-size:104px;padding:26px 52px 36px;border-radius:54px 54px 54px 14px">Prove it.</div>
+  <div class="msg me" id="file"><div class="shot"><img src="assets/img/pdf-cover.jpg" alt=""></div><b><svg width="42" height="42" viewBox="0 0 256 256" fill="currentColor" ><path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/></svg>move-out-report.pdf</b><p>Sealed 27 December, 16:20</p></div>
+  <div class="msg them" id="typing"><i></i><i></i><i></i></div>
+</div>
+<script>
+(() => {
+// times are the film's own, in seconds. a bar is 2.3077, and the drop is bar 6 (13.846)
+const FROM = 39.23, at = (t) => Math.max(0, t - FROM);
+const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+// lines land a word at a time and leave the same way, then stay dead still
+const land = (el, t) => tl.fromTo(el + " span", { opacity: 0, y: 16, filter: "blur(7px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.36, stagger: 0.07 }, at(t));
+const leave = (el, t) => tl.to(el + " span", { opacity: 0, y: -10, filter: "blur(5px)", duration: 0.18, stagger: 0.025, ease: "power3.in" }, at(t));
+tl.fromTo("#p4", { scale: 1.06, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.4 }, at(39.23));
+// the chat scrolls up to make room for the report, and his typing comes in under it
+tl.to("#p4", { y: -476, duration: 0.5, ease: "power3.out" }, at(40.3));
+tl.fromTo("#file", { opacity: 0, y: 60, scale: 0.88, transformOrigin: "100% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.3)" }, at(40.38));
+// they type. they stop. they type
+const type = (from, to) => {
+  tl.fromTo("#typing", { opacity: 0, scale: 0.7, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.6)", immediateRender: false }, at(from));
+  for (let t = from + 0.1, n = 0; t < to - 0.3; t += 0.2, n++) tl.fromTo(`#typing i:nth-child(${(n % 3) + 1})`, { y: 0, opacity: 0.55 }, { y: -13, opacity: 1, duration: 0.15, ease: "sine.inOut", yoyo: true, repeat: 1, immediateRender: false }, at(t));
+  tl.to("#typing", { opacity: 0, scale: 0.8, duration: 0.16, ease: "power2.in" }, at(to));
+};
+gsap.set("#typing", { opacity: 0 });
+type(41.75, 43.0); type(43.75, 44.55); type(45.2, 46.6);
+window.__timelines["prove"] = tl;
+})();
+</script>
+</template>
