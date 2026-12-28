@@ -1,4 +1,16 @@
+import { useState } from "react";
 import { BRAND } from "../shared/brand";
+import { isCounted, setCounted } from "./lib/visits";
+
+const CountMe = () => {
+  const [on, setOn] = useState(isCounted);
+  return (
+    <label className="agree">
+      <input type="checkbox" checked={on} onChange={(e) => { setCounted(e.target.checked); setOn(e.target.checked); }} />
+      <span>Count my visits. Untick this and we'll stop, from the next page you open in this browser.</span>
+    </label>
+  );
+};
 
 export const FinePrint = ({ email }: { email?: string }) => (
   <article className="prose">
@@ -12,6 +24,9 @@ export const FinePrint = ({ email }: { email?: string }) => (
     <p>The PDF itself contains your report, the photos, the home's code and the payment reference, so anyone you send it to can open and read it.</p>
     <p>Payments are handled by <a href="https://polar.sh" target="_blank" rel="noreferrer">Polar</a>. It collects what it needs to take the payment. We never see your card number.</p>
     <p>The start page names your city by guessing it from your internet connection. We don't store it, and we don't ask your device where it is.</p>
+    <h2 id="visits">Counting visits</h2>
+    <p>We count visits with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noreferrer">Cloudflare Web Analytics</a>, so we know how many people use the site. It sees which page you opened, the site you came from, your country, your type of browser and device, and how fast the page loaded. It doesn't use cookies or follow you to other sites, and it never runs on your report pages.</p>
+    <CountMe />
     <h2 id="refunds">Refunds</h2>
     <p>Make the free draft first. It has every room, photo and note, so you can see what you'd be paying for. Once you've sealed a report, we only refund you if something went wrong on our side.</p>
     <p>You'll get your money back if:</p>
