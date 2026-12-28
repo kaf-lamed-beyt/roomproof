@@ -7,11 +7,13 @@ export interface Env {
   POLAR_ACCESS_TOKEN?: string;
   POLAR_PRODUCT_ID?: string;
   SUPPORT_EMAIL?: string;
+  // "off" on the test site: nobody can pay or seal there, whatever keys it holds
+  SEALING?: string;
 }
 
 export const priceUsd = (env: Env) => Number(env.PRICE_USD) || 9;
 
-export const canPay = (env: Env) => Boolean(env.POLAR_ACCESS_TOKEN && env.POLAR_PRODUCT_ID);
+export const canPay = (env: Env) => env.SEALING !== "off" && Boolean(env.POLAR_ACCESS_TOKEN && env.POLAR_PRODUCT_ID);
 
 export class PaymentError extends Error {
   constructor(message: string, public status: 402 | 409 | 502) {

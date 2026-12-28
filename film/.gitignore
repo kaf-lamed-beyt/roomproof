@@ -1,0 +1,6 @@
+renders/
+.hyperframes/
+.media/
+.thumbnails/
+.waveform-cache/
+snapshots/

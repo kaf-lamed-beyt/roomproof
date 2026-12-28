@@ -21,7 +21,19 @@
     "SUPPORT_EMAIL": "support@howifoundit.com"
   },
   "observability": { "enabled": true },
-  // the test site: its own worker and keys, with Polar's sandbox so no payment is real
+  // Cloudflare builds every other branch with `wrangler preview`, which needs settings of its own.
+  // Polar's sandbox, like staging. preview_urls is off above, so these builds have no public address
+  "previews": {
+    "vars": {
+      "APP_URL": "https://staging.howifoundit.com",
+      "PRICE_USD": "9",
+      "POLAR_API_URL": "https://sandbox-api.polar.sh",
+      "SEALING": "off",
+      "SUPPORT_EMAIL": "support@howifoundit.com"
+    }
+  },
+  // the test site: its own worker and keys. sealing is off and drafts are unreadable (see src/lib/pdf.ts),
+  // because strangers and bots find it
   "env": {
     "staging": {
       "routes": [{ "pattern": "staging.howifoundit.com", "custom_domain": true }],
@@ -29,6 +41,7 @@
         "APP_URL": "https://staging.howifoundit.com",
         "PRICE_USD": "9",
         "POLAR_API_URL": "https://sandbox-api.polar.sh",
+        "SEALING": "off",
         "SUPPORT_EMAIL": "support@howifoundit.com"
       }
     }

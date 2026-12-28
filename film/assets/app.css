@@ -1,0 +1,26 @@
+/* the film's type, and the pieces of the app it shows. sizes and colours are copied from src/styles.css */
+@font-face { font-family: Geist; src: url("fonts/geist-latin-wght-normal.woff2"); font-weight: 100 900; }
+@font-face { font-family: Newsreader; src: url("fonts/newsreader-latin-opsz-normal.woff2"); font-weight: 200 800; }
+.fill { position: absolute; inset: 0; }
+.line { position: absolute; font: 430 108px/1.02 Newsreader, serif; letter-spacing: -0.03em; white-space: nowrap; }
+.line span, .quiet span { display: inline-block; }
+.quiet { position: absolute; font: 400 38px/1.35 Geist, sans-serif; letter-spacing: -0.01em; color: #66625c; white-space: nowrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px; flex-shrink: 0; }
+.dot.in { background: #d9962f; } .dot.out { background: #6b8fae; }
+.muted { color: #66625c; }
+.card { background: #fff; border-radius: 16px; padding: 19.2px; box-shadow: 0 0 0 1px rgba(30,25,20,.06), 0 1px 2px rgba(30,25,20,.05), 0 6px 16px rgba(30,25,20,.06); }
+.head { display: flex; align-items: center; gap: 9.6px; height: 46px; }
+.head b { flex: 1; font-size: 18.4px; font-weight: 600; letter-spacing: -0.015em; }
+.head .muted { font-size: 14.4px; }
+.button { height: 44px; padding: 0 13.6px; border: 1px solid #e2e0db; border-radius: 999px; background: #fff; font-weight: 550; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.add { display: flex; gap: 8px; } .add .button { flex: 1; }
+.thumb { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; background: #f6f6f4; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb span { position: absolute; left: 6px; bottom: 6px; background: rgba(20,18,15,.72); color: #fff; border-radius: 6px; padding: 1.6px 7.2px; font: 500 11.5px/1.5 Geist, sans-serif; font-variant-numeric: tabular-nums; }
+.note { border: 1px solid #97928a; border-radius: 10px; padding: 9.6px 12.8px; line-height: 24px; }
+.pill { position: absolute; display: flex; align-items: center; background: rgba(255,255,255,.95); border-radius: 30px; padding: 0 34px 0 28px; height: 76px; font-size: 36px; letter-spacing: -0.01em; white-space: nowrap; }
+.pill b { font-weight: 600; margin-right: 12px; } .pill .dot { width: 18px; height: 18px; margin-right: 16px; }
+.msg { position: absolute; border-radius: 38px; padding: 24px 38px 27px; font-size: 50px; line-height: 1.18; letter-spacing: -0.02em; white-space: nowrap; box-shadow: 0 2px 4px rgba(40,30,15,.10), 0 18px 44px rgba(40,30,15,.18); }
+.them { background: #fff; border-bottom-left-radius: 12px; } .me { background: #1f4a3a; color: #fff; border-bottom-right-radius: 12px; }
+.who { position: absolute; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; color: #57513f; }
+.cursor { position: absolute; left: 0; top: 0; width: 58px; z-index: 50; }

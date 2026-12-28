@@ -1,0 +1,46 @@
+<template>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+#root { position: absolute; inset: 0; overflow: hidden; font: 400 16px/1.5 Geist, sans-serif; color: #1d1c1a; -webkit-font-smoothing: antialiased; }
+
+#ground { background: #1f4a3a; }
+#halves { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#halves img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#hb { clip-path: inset(0 50% 0 0); } #ha { clip-path: inset(0 0 0 50%); }
+#mid { position: absolute; left: 957px; top: 0; width: 6px; height: 1080px; background: #fff; }
+#mark { position: absolute; left: 440px; top: 262px; width: 168px; height: 168px; }
+#edge { position: absolute; left: 440px; top: 262px; width: 168px; height: 168px; border-radius: 42px; box-shadow: 0 0 0 4px rgba(255,255,255,.35); }
+#name { position: absolute; left: 648px; top: 258px; font: 600 128px/168px Geist, sans-serif; letter-spacing: -0.045em; color: #fff; white-space: nowrap; }
+#e1 { left: 0; right: 0; text-align: center; top: 522px; font-size: 124px; color: #fff; }
+#e2 { left: 0; right: 0; text-align: center; top: 760px; font: 600 54px/1.2 Geist, sans-serif; color: #fff; letter-spacing: -0.02em; }
+#e2 .soft { font-weight: 400; color: #c3d3cb; }
+
+</style>
+<div id="root" data-composition-id="end" data-width="1920" data-height="1080">
+  <div class="fill" id="ground"></div>
+  <div id="halves"><img id="hb" src="assets/img/before.jpg" alt=""><img id="ha" src="assets/img/after.jpg" alt=""><div id="mid"></div></div>
+  <img id="mark" src="assets/img/icon.svg" alt=""><div id="edge"></div>
+  <div id="name">How I Found It</div>
+  <div class="line" id="e1"><span>Snap</span> <span>it</span> <span>before</span> <span>you</span> <span>unpack.</span></div>
+  <div class="quiet" id="e2"><span class="soft">Try</span> <span class="soft">it</span> <span class="soft">here:</span> <span>howifoundit.com</span></div>
+</div>
+<script>
+(() => {
+// times are the film's own, in seconds. a bar is 2.3077, and the drop is bar 6 (13.846)
+const FROM = 46.15, at = (t) => Math.max(0, t - FROM);
+const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+// lines land a word at a time and leave the same way, then stay dead still
+const land = (el, t) => tl.fromTo(el + " span", { opacity: 0, y: 16, filter: "blur(7px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.36, stagger: 0.07 }, at(t));
+const leave = (el, t) => tl.to(el + " span", { opacity: 0, y: -10, filter: "blur(5px)", duration: 0.18, stagger: 0.025, ease: "power3.in" }, at(t));
+gsap.set(["#mark", "#edge"], { opacity: 0 });
+// the two photos close up into the two halves of the mark
+tl.fromTo("#mid", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power3.out" }, at(46.16));
+tl.fromTo("#halves", { x: 0, y: 0, scale: 1, clipPath: "inset(0px 0px 0px 0px round 0px)" }, { x: 374.7, y: 262, scale: 0.15556, clipPath: "inset(0px 420px 0px 420px round 270px)", duration: 0.85, ease: "power3.inOut" }, at(46.45));
+tl.to(["#mark", "#edge"], { opacity: 1, duration: 0.3, ease: "power2.inOut" }, at(47.2)).set("#halves", { opacity: 0 }, at(47.55));
+tl.fromTo("#name", { clipPath: "inset(-10% 100% -10% 0%)", x: -36 }, { clipPath: "inset(-10% -3% -10% 0%)", x: 0, duration: 0.65 }, at(47.3));
+land("#e1", 48.46); land("#e2", 49.62);
+tl.to({}, { duration: 0.01 }, at(53.0));
+window.__timelines["end"] = tl;
+})();
+</script>
+</template>

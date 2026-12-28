@@ -9,9 +9,11 @@ import { Homes, NewHome } from "./homes";
 import { Landing } from "./landing";
 import { getConfig } from "./lib/api";
 import { listHomes, loadHome, saveHome } from "./lib/store";
+import { countVisit, isCounting, isPrivate } from "./lib/visits";
 import { Overlays, toast } from "./ui";
 
 export const go = (to: string) => {
+  if (isCounting() && isPrivate(to)) return location.assign(to);
   history.pushState(null, "", to);
   dispatchEvent(new PopStateEvent("popstate"));
   scrollTo(0, 0);
@@ -57,7 +59,10 @@ export const App = () => {
 
   useEffect(() => {
     const sync = () => setPath(location.pathname);
-    void takePayment().then(skipPitch).catch(() => {}).finally(sync);
+    void takePayment().then(skipPitch).catch(() => {}).finally(() => {
+      sync();
+      countVisit();
+    });
     getConfig().then(setConfig, () => {});
     addEventListener("popstate", sync);
     return () => removeEventListener("popstate", sync);

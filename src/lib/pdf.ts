@@ -11,6 +11,9 @@ import boldUrl from "../fonts/geist-semibold.ttf";
 import serifUrl from "../fonts/newsreader.ttf";
 import { pairs, phaseName, photosFor, type Home, type Phase, type Photo, type Room } from "./types";
 
+// set in vite.config.ts
+declare const __TEST_SITE__: boolean;
+
 const W = 595;
 const H = 842;
 const M = 44;
@@ -207,13 +210,28 @@ class Writer {
         await this.line(this.wrap(label, W - 2 * M - 60, 8)[0], M, 28, 8, { color: SOFT });
         await this.line(right, W - M - this.width(right, 8), 28, 8, { color: SOFT });
       }
-      if (draft) page.drawText("Draft", { x: 118, y: 268, size: 190, font: this.fonts.serif, color: RED, opacity: 0.3, rotate: degrees(24) });
+      if (__TEST_SITE__)
+        for (let y = 40; y < H; y += 150)
+          page.drawText("Test site, not a report", { x: 30, y, size: 58, font: this.fonts.bold, color: RED, opacity: 0.6, rotate: degrees(14) });
+      else if (draft) page.drawText("Draft", { x: 118, y: 268, size: 190, font: this.fonts.serif, color: RED, opacity: 0.3, rotate: degrees(24) });
     }
   }
 }
 
 const twos = (photos: Photo[]) =>
   photos.flatMap((p, i): [Photo, Photo | undefined][] => (i % 2 ? [] : [[p, photos[i + 1]]]));
+
+// the test site's reports are useless on purpose. a photo is cut to a few dots before it goes in,
+// so there's nothing sharper in the file to pull out
+const dots = async (image: Blob) => {
+  const bitmap = await createImageBitmap(image);
+  const canvas = document.createElement("canvas");
+  canvas.width = 12;
+  canvas.height = Math.max(1, Math.round((12 * bitmap.height) / bitmap.width));
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise<Blob>((done) => canvas.toBlob((blob) => done(blob!), "image/jpeg", 0.6));
+};
 
 const load = async (url: string) => (await fetch(url)).arrayBuffer();
 
@@ -228,7 +246,7 @@ export const buildReport = async (home: Home, phase: Phase, draft: boolean, chec
   const images = new Map<string, PDFImage>();
   const embed = async (photo: Photo) => {
     let image = images.get(photo.id);
-    if (!image) images.set(photo.id, (image = await doc.embedJpg(await photo.image.arrayBuffer())));
+    if (!image) images.set(photo.id, (image = await doc.embedJpg(await (__TEST_SITE__ ? await dots(photo.image) : photo.image).arrayBuffer())));
     return image;
   };
   const rooms = home.rooms

@@ -148,7 +148,7 @@ export const Landing = ({
             </form>
           ) : (
             <>
-              Free to make, no account.{" "}
+              No account needed.{" "}
               <button
                 className="text"
                 onClick={() => {
