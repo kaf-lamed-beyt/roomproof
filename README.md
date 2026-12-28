@@ -8,7 +8,7 @@ The name is a working title. To change it, edit `shared/brand.ts` and `name` in 
 ## How it earns
 
 Making a report and downloading a watermarked draft is free. Sealing costs one payment per home
-(`$9` to start, or `£7` in the UK) and covers the move-in report, the move-out report and any corrections.
+(`$9` to start, `£7` in the UK or `₦5,000` in Nigeria) and covers the move-in report, the move-out report and any corrections.
 
 ## How it works
 
@@ -21,6 +21,8 @@ Making a report and downloading a watermarked draft is free. Sealing costs one p
 * The PDF carries the report's data, so opening it on the homes page brings the home back on any device.
 * The landing page names the visitor's city, which Cloudflare guesses from their connection. We don't store it. An
   advert can set it with `?city=Leeds`.
+* `/move-in-checklist` changes its words, rooms and deposit rules by country. The copy is in `shared/checklist.ts`. Link to
+  one on purpose with `?country=NG`. Recheck its rules now and then, and change the date at the bottom when you do.
 
 ## Run it
 
@@ -41,7 +43,7 @@ Locally the city is looked up once, when the server starts, so restart it after 
 Paying is switched on once both Polar keys are set.
 
 1. In the sandbox (https://sandbox.polar.sh/start), create a one-time product that costs the same as `PRICE_USD`,
-   and give it a GBP price that matches `PRICE_GBP`. It's one product with two prices.
+   and give it GBP and NGN prices that match `PRICE_GBP` and `PRICE_NGN`. It's one product with three prices.
 2. Create an access token with `checkouts:read`, `checkouts:write` and `orders:read`.
 3. Fill in `POLAR_ACCESS_TOKEN` and `POLAR_PRODUCT_ID`, then pay with card 4242 4242 4242 4242.
 4. To go live, repeat in the live dashboard and set `POLAR_API_URL=https://api.polar.sh`.

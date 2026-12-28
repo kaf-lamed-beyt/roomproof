@@ -3,8 +3,9 @@ export interface Env {
   APP_URL: string;
   SEAL_PRIVATE_KEY: string;
   PRICE_USD?: string;
-  // what buyers in the UK pay. blank charges them in dollars like everyone else
+  // what buyers in the UK and Nigeria pay. blank charges them in dollars like everyone else
   PRICE_GBP?: string;
+  PRICE_NGN?: string;
   POLAR_API_URL?: string;
   POLAR_ACCESS_TOKEN?: string;
   POLAR_PRODUCT_ID?: string;
@@ -16,7 +17,9 @@ export interface Env {
 // the page and the checkout both read this, so nobody is shown one currency and charged in another
 export const priceFor = (env: Env, country: string) => {
   const gbp = Number(env.PRICE_GBP);
+  const ngn = Number(env.PRICE_NGN);
   if (country === "GB" && gbp) return { currency: "gbp", label: `£${gbp}` };
+  if (country === "NG" && ngn) return { currency: "ngn", label: `₦${ngn.toLocaleString("en")}` };
   return { currency: "usd", label: `$${Number(env.PRICE_USD) || 9}` };
 };
 

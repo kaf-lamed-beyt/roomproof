@@ -157,7 +157,6 @@ footer { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; padding: 2rem 0; bo
 .prose h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
 .prose p { color: var(--soft); }
 .prose p + p, .prose ul + p { margin-top: 0.8rem; }
-.prose .agree { margin-top: 1rem; color: var(--ink); }
 .prose ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.5rem; color: var(--soft); }
 .prose li + li { margin-top: 0.35rem; }
 
@@ -349,3 +348,38 @@ label.agree input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.count-card { position: fixed; z-index: 4; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); width: min(20rem, calc(100vw - 2rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: var(--surface); border-radius: 16px; box-shadow: var(--lift), 0 12px 32px rgba(30, 25, 20, 0.12); padding: 0.4rem 0.4rem 1rem 1.1rem; }
+.count-card .hint { grid-column: 1 / -1; padding-right: 0.7rem; }
+/* on a phone the product has tabs along the bottom */
+@media (max-width: 767px) { body:has(.product) .count-card { bottom: calc(74px + env(safe-area-inset-bottom)); } }
+
+/* the move-in checklist */
+body:has(.guide) { background: var(--surface); }
+.guide { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.guide main { padding: clamp(1.5rem, 5vw, 3.5rem) 0 4rem; }
+.guide h1, .guide h2 { font-family: var(--serif); font-weight: 430; letter-spacing: -0.025em; line-height: 1.08; }
+.guide h1 { font-size: clamp(2.5rem, 7vw, 4rem); }
+.guide h2 { font-size: clamp(1.7rem, 4vw, 2.1rem); margin: 3rem 0 0.8rem; }
+.guide .lead { font-size: 1.125rem; margin-top: 1.2rem; }
+.guide main p, .guide .plain { color: var(--soft); }
+.guide .plain + p, .guide p + p, .guide p + .plain { margin-top: 0.9rem; }
+.guide .plain { list-style: disc; padding-left: 1.2rem; }
+.guide ol.plain { list-style: decimal; }
+.guide .plain li + li { margin-top: 0.5rem; }
+.guide .plain b { color: var(--ink); }
+.guide .hint { margin-top: 2.5rem; }
+.guide .elsewhere { margin-top: 0.4rem; }
+.checklist { display: grid; gap: 0 2.5rem; }
+.checklist section { border-top: 1px solid var(--line); padding: 1.1rem 0 1.4rem; break-inside: avoid; }
+.checklist h3 { font-size: 1.1rem; }
+.checklist ul { margin-top: 0.4rem; }
+.checklist label { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.35rem 0; font-weight: 400; cursor: pointer; }
+.checklist label input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0.1rem 0 0; padding: 0; accent-color: var(--pine); }
+.checklist :checked + span { color: var(--soft); }
+.guide .card { background: var(--pine); --soft: #c3d3cb; color: #fff; margin-top: 3rem; padding: clamp(1.5rem, 4vw, 2.2rem); }
+.guide .card h2 { margin-top: 0; }
+.guide .card .cta { margin-top: 1.3rem; background: #fff; border-color: #fff; color: var(--pine); }
+.guide .card .cta:hover { background: #e9efec !important; }
+@media (min-width: 640px) { .checklist { columns: 2; column-gap: 2.5rem; display: block; } }
+@media print { .guide .top button, .guide .card, .guide footer, .count-card { display: none; } .guide main { padding: 0; } .guide h2 { margin-top: 1.5rem; break-after: avoid; } }

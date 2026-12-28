@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BRAND } from "../shared/brand";
 import type { Config } from "../shared/types";
 import { Check } from "./check";
+import { CountCard } from "./count-card";
 import { FinePrint } from "./fine-print";
 import { HomePage } from "./home";
 import { Homes, NewHome } from "./homes";
@@ -76,6 +77,7 @@ export const App = () => {
     <footer>
       <span>{BRAND}</span>
       {!pitch && <Link to="/welcome">How it works</Link>}
+      <a href="/move-in-checklist">Move-in checklist</a>
       <Link to="/fine-print">Privacy and refunds</Link>
       {config?.supportEmail && <a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>}
     </footer>
@@ -84,6 +86,7 @@ export const App = () => {
   return (
     <>
       <Overlays />
+      {path !== null && !isPrivate(path) && <CountCard key={String(path === "/fine-print")} always={path === "/fine-print"} />}
       {creating && <NewHome onClose={() => setCreating(false)} />}
       {path === null ? null : pitch ? (
         <div className="pitch">

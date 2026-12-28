@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
+import { BRAND } from "../shared/brand";
+import { checklist, chosenCountry } from "../shared/checklist";
 import { sealMessage, type Seal } from "../shared/seal";
 import type { Config } from "../shared/types";
 import { assertPaid, canPay, openCheckout, PaymentError, priceFor, type Env } from "./payments";
@@ -80,6 +82,28 @@ app.post("/api/seal", async (c) => {
 });
 
 app.all("/api/*", (c) => c.json({ error: "Not found." }, 404));
+
+// the checklist talks to renters in the words and rules of where they are. search engines get the
+// general one, or the country they asked for
+app.get("/move-in-checklist", async (c) => {
+  const page = await c.env.ASSETS.fetch(c.req.raw);
+  if (!page.headers.get("Content-Type")?.includes("text/html")) return page;
+  const chosen = chosenCountry(c.req.url);
+  const { title, main } = checklist(chosen || (BOT.test(c.req.header("User-Agent") ?? "") ? "" : c.get("place").country));
+  const rewriter = new HTMLRewriter().on("main", { element: (el) => void el.setInnerContent(main, { html: true }) });
+  if (chosen) {
+    const url = `https://howifoundit.com/move-in-checklist?country=${chosen}`;
+    rewriter
+      .on("title", { element: (el) => void el.setInnerContent(`${title} | ${BRAND}`) })
+      .on('meta[property="og:title"]', { element: (el) => void el.setAttribute("content", title) })
+      .on('meta[property="og:url"]', { element: (el) => void el.setAttribute("content", url) })
+      .on('link[rel="canonical"]', { element: (el) => void el.setAttribute("href", url) });
+  }
+  const out = rewriter.transform(new Response(page.body, page));
+  out.headers.set("Cache-Control", "private, no-store");
+  out.headers.delete("ETag");
+  return out;
+});
 
 // Cloudflare already knows roughly where a request comes from, so the page can name the
 // reader's city without asking them or telling anyone else. nothing is stored. search

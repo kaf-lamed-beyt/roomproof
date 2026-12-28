@@ -6,8 +6,8 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    // the start page goes through the worker so it can be told which city it's being read in
-    "run_worker_first": ["/api/*", "/", "/welcome"]
+    // these pages go through the worker so they can be told where they're being read
+    "run_worker_first": ["/api/*", "/", "/welcome", "/move-in-checklist"]
   },
   // one address only: homes are saved in the browser per address, so a second one would look empty
   "routes": [{ "pattern": "howifoundit.com", "custom_domain": true }],
@@ -18,6 +18,7 @@
     "APP_URL": "https://howifoundit.com",
     "PRICE_USD": "9",
     "PRICE_GBP": "7",
+    "PRICE_NGN": "5000",
     "POLAR_API_URL": "https://api.polar.sh",
     "SUPPORT_EMAIL": "support@howifoundit.com"
   },
@@ -29,6 +30,7 @@
       "APP_URL": "https://staging.howifoundit.com",
       "PRICE_USD": "9",
       "PRICE_GBP": "7",
+      "PRICE_NGN": "5000",
       "POLAR_API_URL": "https://sandbox-api.polar.sh",
       "SEALING": "off",
       "SUPPORT_EMAIL": "support@howifoundit.com"
@@ -43,6 +45,7 @@
         "APP_URL": "https://staging.howifoundit.com",
         "PRICE_USD": "9",
         "PRICE_GBP": "7",
+        "PRICE_NGN": "5000",
         "POLAR_API_URL": "https://sandbox-api.polar.sh",
         "SEALING": "off",
         "SUPPORT_EMAIL": "support@howifoundit.com"
