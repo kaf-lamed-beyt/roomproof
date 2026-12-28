@@ -20,7 +20,10 @@ export default defineConfig({
   ],
   define: { __TEST_SITE__: JSON.stringify(TEST_SITE) },
   // small fonts would be inlined as data: urls, which the CSP in public/_headers blocks
-  build: { assetsInlineLimit: 0 },
+  // for a minute after a deploy, Cloudflare can answer a new file's address with the start page. files here used
+  // to be kept for a year, so browsers kept that too. now they check each time, and "files" replaces "assets"
+  // so anyone holding a bad copy asks again
+  build: { assetsInlineLimit: 0, assetsDir: "files" },
   environments: { client: { build: { rolldownOptions: { input: ["index.html", "move-in-checklist.html"] } } } },
   server: { port: 5180, strictPort: true },
   preview: { port: 5180, strictPort: true },
