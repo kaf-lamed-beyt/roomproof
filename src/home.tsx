@@ -224,7 +224,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
           <p className="hint">
             {paid ? "This home is paid for. Seal as often as you need."
               : config && !config.canPay ? "Sealing isn't switched on yet. You can still download a draft."
-              : `${config?.price ?? "$9"} once covers both reports for this home.`}
+              : `${config?.price ?? "Paying"} once covers both reports for this home.`}
           </p>
         </aside>
 

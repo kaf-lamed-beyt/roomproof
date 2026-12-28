@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { sealMessage, type Seal } from "../shared/seal";
 import type { Config } from "../shared/types";
-import { assertPaid, canPay, openCheckout, PaymentError, priceUsd, type Env } from "./payments";
+import { assertPaid, canPay, openCheckout, PaymentError, priceFor, type Env } from "./payments";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const HASH = /^[0-9a-f]{64}$/;
@@ -41,7 +41,7 @@ app.get("/api/config", async (c) => {
   const { env } = c;
   c.header("Cache-Control", "no-store");
   return c.json({
-    price: `$${priceUsd(env)}`,
+    price: priceFor(env, c.get("place").country).label,
     publicKey: (await keys(env)).publicKey,
     canPay: canPay(env),
     supportEmail: env.SUPPORT_EMAIL ?? "",
@@ -53,7 +53,7 @@ app.post("/api/checkout", async (c) => {
   if (typeof body?.homeId !== "string" || !UUID.test(body.homeId)) return c.json({ error: "Unknown home." }, 400);
   if (body.agreed !== true) return c.json({ error: "Please agree to the refund policy first." }, 400);
   if (!canPay(c.env)) return c.json({ error: "Payments aren't switched on yet." }, 400);
-  return c.json({ url: await openCheckout(c.env, body.homeId) });
+  return c.json({ url: await openCheckout(c.env, body.homeId, { country: c.get("place").country, ip: c.req.header("CF-Connecting-IP") }) });
 });
 
 // one payment covers one home, so the home the payment was made for has to match.
@@ -87,9 +87,10 @@ app.all("/api/*", (c) => c.json({ error: "Not found." }, 404));
 app.get("*", async (c) => {
   const page = await c.env.ASSETS.fetch(c.req.raw);
   if (!page.headers.get("Content-Type")?.includes("text/html") || BOT.test(c.req.header("User-Agent") ?? "")) return page;
-    const out = new HTMLRewriter()
+  const place = c.get("place");
+  const out = new HTMLRewriter()
     .on('meta[name="place"]', {
-      element: (el) => void el.setAttribute("content", JSON.stringify(c.get("place"))),
+      element: (el) => void el.setAttribute("content", JSON.stringify({ ...place, price: priceFor(c.env, place.country).label })),
     })
     .transform(new Response(page.body, page));
   out.headers.set("Cache-Control", "private, no-store");

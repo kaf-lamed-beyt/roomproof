@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { getPlace, isCity, moneyWords, saveCity } from "./lib/place";
+import { getPlace, getPrice, isCity, moneyWords, saveCity } from "./lib/place";
 import { roomFor } from "./lib/room";
 import {
   Clock,
@@ -89,7 +89,7 @@ const faq = (money: string, price: string) => [
 ];
 
 export const Landing = ({
-  price = "$9",
+  price = getPrice(),
   onStart,
 }: {
   price?: string;
@@ -252,7 +252,7 @@ export const Landing = ({
               <MoveInSheet room={room} draft />
             </div>
             <h3>
-              The draft <span>$0</span>
+              The draft <span>{price.charAt(0)}0</span>
             </h3>
             <p>
               Every room, photo and note in one PDF, with “draft” across each

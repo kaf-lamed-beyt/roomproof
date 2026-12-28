@@ -3,6 +3,8 @@ export interface Env {
   APP_URL: string;
   SEAL_PRIVATE_KEY: string;
   PRICE_USD?: string;
+  // what buyers in the UK pay. blank charges them in dollars like everyone else
+  PRICE_GBP?: string;
   POLAR_API_URL?: string;
   POLAR_ACCESS_TOKEN?: string;
   POLAR_PRODUCT_ID?: string;
@@ -11,7 +13,12 @@ export interface Env {
   SEALING?: string;
 }
 
-export const priceUsd = (env: Env) => Number(env.PRICE_USD) || 9;
+// the page and the checkout both read this, so nobody is shown one currency and charged in another
+export const priceFor = (env: Env, country: string) => {
+  const gbp = Number(env.PRICE_GBP);
+  if (country === "GB" && gbp) return { currency: "gbp", label: `£${gbp}` };
+  return { currency: "usd", label: `$${Number(env.PRICE_USD) || 9}` };
+};
 
 export const canPay = (env: Env) => env.SEALING !== "off" && Boolean(env.POLAR_ACCESS_TOKEN && env.POLAR_PRODUCT_ID);
 
@@ -44,11 +51,14 @@ const polar = async <T>(env: Env, path: string, init: RequestInit = {}): Promise
   return res.json<T>();
 };
 
-export const openCheckout = async (env: Env, homeId: string): Promise<string> => {
+export const openCheckout = async (env: Env, homeId: string, buyer: { country: string; ip?: string }): Promise<string> => {
   const checkout = await polar<{ url: string }>(env, "checkouts/", {
     method: "POST",
     body: JSON.stringify({
       products: [env.POLAR_PRODUCT_ID],
+      currency: priceFor(env, buyer.country).currency,
+      // without it Polar sees this server's address and guesses the wrong billing country
+      customer_ip_address: buyer.ip,
       // Polar swaps in the id, so the braces have to stay as they are
       success_url: `${env.APP_URL.replace(/\/$/, "")}/home/${homeId}?checkout_id={CHECKOUT_ID}`,
       // kept with the payment, in case someone disputes it

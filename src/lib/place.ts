@@ -7,10 +7,10 @@ export const isCity = (text: string) => CITY.test(text);
 
 const read = () => {
   try {
-    const { city, country } = JSON.parse(document.querySelector<HTMLMetaElement>('meta[name="place"]')?.content || "{}");
-    return { city: String(city ?? ""), country: String(country ?? "") };
+    const { city, country, price } = JSON.parse(document.querySelector<HTMLMetaElement>('meta[name="place"]')?.content || "{}");
+    return { city: String(city ?? ""), country: String(country ?? ""), price: String(price ?? "") };
   } catch {
-    return { city: "", country: "" };
+    return { city: "", country: "", price: "" };
   }
 };
 
@@ -19,6 +19,8 @@ export const getPlace = () => {
   const chosen = [new URLSearchParams(location.search).get("city"), localStorage.getItem(SAVED), city];
   return { city: chosen.find((c): c is string => Boolean(c && isCity(c))) ?? "", country };
 };
+// the price where the reader is, so the page opens on the right one before the config arrives
+export const getPrice = () => read().price || "$9";
 export const saveCity = (city: string) => localStorage.setItem(SAVED, city);
 
 // what people there call the money. `short` is for the headline

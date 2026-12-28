@@ -17,6 +17,7 @@
   "vars": {
     "APP_URL": "https://howifoundit.com",
     "PRICE_USD": "9",
+    "PRICE_GBP": "7",
     "POLAR_API_URL": "https://api.polar.sh",
     "SUPPORT_EMAIL": "support@howifoundit.com"
   },
@@ -27,6 +28,7 @@
     "vars": {
       "APP_URL": "https://staging.howifoundit.com",
       "PRICE_USD": "9",
+      "PRICE_GBP": "7",
       "POLAR_API_URL": "https://sandbox-api.polar.sh",
       "SEALING": "off",
       "SUPPORT_EMAIL": "support@howifoundit.com"
@@ -40,6 +42,7 @@
       "vars": {
         "APP_URL": "https://staging.howifoundit.com",
         "PRICE_USD": "9",
+        "PRICE_GBP": "7",
         "POLAR_API_URL": "https://sandbox-api.polar.sh",
         "SEALING": "off",
         "SUPPORT_EMAIL": "support@howifoundit.com"
