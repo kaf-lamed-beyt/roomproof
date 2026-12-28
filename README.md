@@ -72,8 +72,9 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERLIfXFdLvw4Dk2YQnfBQP6ImpWGa4LLagYDar7DoZ+E2
 
 ### Staging
 
-https://staging.howifoundit.com is a separate Worker (`howifoundit-staging`) for trying payments. It uses Polar's sandbox and the
-practice keys from `.env`, and its seals don't pass the live site's check.
+https://staging.howifoundit.com is a separate Worker (`howifoundit-staging`) for looking at changes before they go live. It's no
+use to anyone else: paying and sealing are off (`SEALING` in `wrangler.jsonc`), and its drafts have ruined photos and a stamp
+across every page. To try payments, run the site on your computer with the sandbox keys in `.env`.
 
 Pushing to `dev` deploys it. In Cloudflare, that Worker builds the `dev` branch with `pnpm run build:staging`, then
 `npx wrangler deploy`. `pnpm run deploy:staging` does the same from your computer. When staging looks right, merge `dev` into
