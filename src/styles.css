@@ -200,6 +200,7 @@ label.agree input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem
 .hero h1 span { display: block; }
 .hero > p { overflow-wrap: anywhere; max-width: 35em; margin: 1.5rem 0 1.7rem; font-size: 1.125rem; color: var(--soft); }
 .where { color: var(--soft); font-size: 0.95rem; margin-top: 0.4rem; min-height: 46px; }
+.where p { margin-top: 0.5rem; color: var(--ink); }
 .where .text { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .where form { display: flex; gap: 0.5rem; max-width: 22rem; }
 

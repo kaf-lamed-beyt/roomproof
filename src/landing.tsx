@@ -129,6 +129,7 @@ export const Landing = ({
         </p>
         {cta}
         <div className="where">
+          <p>The draft is free. The sealed report is {price}.</p>
           {editing ? (
             <form
               onSubmit={(e) => {
