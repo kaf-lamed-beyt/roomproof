@@ -1,11 +1,33 @@
-import { del, entries, get, set } from "idb-keyval";
+import { del, entries, get, set, update } from "idb-keyval";
 import type { Home, Room } from "./types";
 
 const key = (id: string) => `home:${id}`;
 
 export const loadHome = (id: string) => get<Home>(key(id));
-export const removeHome = (id: string) => del(key(id));
-export const saveHome = (home: Home) => set(key(home.id), home);
+
+// the same home can be open in two tabs, so each save tells the others. a channel never hears itself
+const channel = new BroadcastChannel("homes");
+const tell = (id: string) => channel.postMessage(id);
+export const onHomeChange = (id: string, heard: () => void) => {
+  const listen = (e: MessageEvent) => { if (e.data === id) heard(); };
+  channel.addEventListener("message", listen);
+  return () => channel.removeEventListener("message", listen);
+};
+
+export const removeHome = (id: string) => del(key(id)).then(() => tell(id));
+export const saveHome = (home: Home) => set(key(home.id), home).then(() => tell(home.id));
+
+// edits what's saved, not the copy on screen, so a tab left open can't undo another tab's work.
+// reading and writing happen in one step, so nothing can slip in between
+export const editHome = async (id: string, edit: (home: Home) => Home): Promise<Home> => {
+  let next: Home | undefined;
+  await update<Home>(key(id), (home) => {
+    if (!home) throw new Error("That home was deleted.");
+    return (next = { ...edit(home), updatedAt: new Date().toISOString() });
+  });
+  tell(id);
+  return next!;
+};
 
 export const listHomes = async () =>
   (await entries<string, Home>())

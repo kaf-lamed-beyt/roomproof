@@ -8,7 +8,7 @@ import { Link } from "./app";
 import { day } from "./homes";
 import { ApiError, requestSeal } from "./lib/api";
 import { photoTime, readPhoto, sha256 } from "./lib/photo";
-import { loadHome, newRoom, saveHome } from "./lib/store";
+import { editHome, loadHome, newRoom, onHomeChange } from "./lib/store";
 import { contentsOf, countPhotos, pairs, phaseName, photosFor, sealState, type Home, type Phase, type Photo, type Room } from "./lib/types";
 import { Pay } from "./pay";
 import { ask, Dialog, toast } from "./ui";
@@ -19,7 +19,8 @@ const usePicture = (photo: Photo) => {
     const next = URL.createObjectURL(photo.image);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
-  }, [photo.image]);
+    // a photo never changes, but reading the home again makes a new copy of it. going by id stops it flickering
+  }, [photo.id]);
   return url;
 };
 
@@ -63,6 +64,16 @@ const save = (file: File) => {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 };
 
+const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+// what goes with a room, from both reports, since only one of them is on screen
+const inside = (room: Room) =>
+  (["in", "out"] as const).flatMap((p) => {
+    const name = phaseName[p].toLowerCase();
+    const n = photosFor(room, p).length;
+    return [...(n ? [`${n} ${name} ${n === 1 ? "photo" : "photos"}`] : []), ...(room.notes[p].trim() ? [`your ${name} notes`] : [])];
+  });
+
 type Busy = "" | "photos" | "draft" | "sealing";
 
 export const HomePage = ({ id, config }: { id: string; config: Config | null }) => {
@@ -71,11 +82,14 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
   const [busy, setBusy] = useState<Busy>("");
   const [viewing, setViewing] = useState<{ roomId: string; photo: Photo } | null>(null);
   const [dialog, setDialog] = useState<"" | "pay" | "details" | "sealed">("");
-  const [payAgain, setPayAgain] = useState(false);
+  // the payment that was turned down, if any. a new one, even from another tab, is worth trying
+  const [refused, setRefused] = useState<string>();
   const [sealedFile, setSealedFile] = useState<File | null>(null);
   // photos take a moment to read, so edits always start from the newest copy
   const latest = useRef<Home | null>(null);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  // edits that are on screen but not saved yet
+  const unsaved = useRef<((home: Home) => Home)[]>([]);
 
   useEffect(() => {
     loadHome(id).then((found) => {
@@ -91,15 +105,46 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
     return () => void delete document.body.dataset.phase;
   }, [phase, Boolean(home)]);
 
-  const change = (edit: (home: Home) => Home) => {
-    if (!latest.current) return;
-    const next = { ...edit(latest.current), updatedAt: new Date().toISOString() };
+  const show = (next: Home | null) => {
     latest.current = next;
     setHome(next);
-    saving.current = saving.current.then(() => saveHome(next)).catch(() =>
-      toast("This device is out of space, so your last change wasn't saved. Free some space, then try again.", true),
-    );
   };
+  // saves any waiting edits on top of what's stored, then shows the result, so changes from another tab
+  // come in too. edits that fail to save stay waiting and go in with the next one
+  const sync = () => {
+    saving.current = saving.current.then(async () => {
+      const edits = [...unsaved.current];
+      const apply = (home: Home) => unsaved.current.reduce((h, edit) => edit(h), home);
+      try {
+        const stored = edits.length ? await editHome(id, (h) => edits.reduce((all, edit) => edit(all), h)) : await loadHome(id);
+        unsaved.current = unsaved.current.slice(edits.length);
+        show(stored ? apply(stored) : null);
+      } catch {
+        // another tab may have deleted it
+        if ((await loadHome(id).catch(() => latest.current)) === undefined) return show(null);
+        if (edits.length) toast("This device is out of space, so your last change wasn't saved. Free some space, then try again.", true);
+      }
+    });
+  };
+  const change = (edit: (home: Home) => Home) => {
+    if (!latest.current) return;
+    show(edit(latest.current));
+    unsaved.current.push(edit);
+    sync();
+  };
+
+  useEffect(() => {
+    // a browser can pause a tab in the background, so look again on the way back
+    const back = () => { if (document.visibilityState === "visible" && latest.current) sync(); };
+    const stop = onHomeChange(id, () => { if (latest.current) sync(); });
+    document.addEventListener("visibilitychange", back);
+    addEventListener("pageshow", back);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", back);
+      removeEventListener("pageshow", back);
+    };
+  }, [id]);
   const changeRoom = (roomId: string, edit: (room: Room) => Room) =>
     change((h) => ({ ...h, rooms: h.rooms.map((r) => (r.id === roomId ? edit(r) : r)) }));
 
@@ -109,6 +154,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
     for (const file of files) {
       try {
         const photo = await readPhoto(file, phase, pairOf);
+        if (!latest.current?.rooms.some((r) => r.id === roomId)) throw new Error("That room was removed, so the photo wasn't added.");
         changeRoom(roomId, (r) => ({ ...r, photos: [...r.photos, photo] }));
       } catch (err) {
         toast((err as Error).message, true);
@@ -118,12 +164,23 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
   };
 
   const removeRoom = async (room: Room) => {
-    if (room.photos.length && !(await ask({
+    const lost = inside(room);
+    if (lost.length && !(await ask({
       title: `Remove ${room.name || "this room"}?`,
-      body: `Its ${room.photos.length} ${room.photos.length === 1 ? "photo" : "photos"} and notes will go too.`,
+      body: `It goes from both reports, with ${list(lost)}. You can't undo this.`,
       yes: "Remove room",
     }))) return;
     change((h) => ({ ...h, rooms: h.rooms.filter((r) => r.id !== room.id) }));
+  };
+
+  const removePhoto = async (roomId: string, photo: Photo) => {
+    if (!(await ask({
+      title: `Remove this ${phaseName[photo.phase].toLowerCase()} photo?`,
+      body: photo.phase === "in" ? "It goes from both reports. You can't undo this." : "You can't undo this.",
+      yes: "Remove photo",
+    }))) return;
+    changeRoom(roomId, (r) => ({ ...r, photos: r.photos.filter((p) => p.id !== photo.id) }));
+    setViewing(null);
   };
 
   if (home === undefined) return null;
@@ -141,11 +198,11 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
   const done = home.rooms.filter((r) => photosFor(r, phase).length).length;
   const state = sealState(home, phase);
   const next = home.rooms.find((r) => !photosFor(r, phase).length);
-  const paid = home.payment && !payAgain;
+  const paid = home.payment && home.payment !== refused;
   const canSeal = Boolean(paid || config?.canPay);
 
   // the pdf code is big, so it only loads when someone makes or opens a report
-  const report = async (draft: boolean) => (await import("./lib/pdf")).buildReport(latest.current!, phase, draft, `${location.origin}/check`);
+  const report = async (from: Home, draft: boolean) => (await import("./lib/pdf")).buildReport(from, phase, draft, `${location.origin}/check`);
   const file = (bytes: Uint8Array, draft: boolean) =>
     new File([new Uint8Array(bytes)], `${name}-report${draft ? "-draft" : ""}.pdf`, { type: "application/pdf" });
 
@@ -159,12 +216,14 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
     setBusy("");
   };
 
-  const draft = () => run("draft", async () => save(file(await report(true), true)));
+  const draft = () => run("draft", async () => save(file(await report(latest.current!, true), true)));
   const seal = () => run("sealing", async () => {
-    const pdf = await report(false);
-    const contents = contentsOf(latest.current!, phase);
+    // another tab can change the home while this runs, so stick to one copy
+    const from = latest.current!;
+    const pdf = await report(from, false);
+    const contents = contentsOf(from, phase);
     try {
-      const proof = await requestSeal({ homeId: id, payment: latest.current!.payment!, hash: await sha256(new Uint8Array(pdf)) });
+      const proof = await requestSeal({ homeId: id, payment: from.payment!, hash: await sha256(new Uint8Array(pdf)) });
       const sealed = file(addSeal(pdf, proof), false);
       change((h) => ({ ...h, sealed: { ...h.sealed, [phase]: { at: proof.sealedAt, contents } } }));
       setSealedFile(sealed);
@@ -173,7 +232,7 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
     } catch (err) {
       // refunded, failed, or not found, so offer payment again. the old payment stays on
       // the home until a new one replaces it, in case Polar got it wrong
-      if (err instanceof ApiError && err.status === 402) setPayAgain(true);
+      if (err instanceof ApiError && err.status === 402) setRefused(from.payment);
       throw err;
     }
   });
@@ -221,6 +280,8 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
             </button>
             <button disabled={!count || !!busy} onClick={draft}><DownloadSimpleIcon size={18} />{busy === "draft" ? "Making it…" : "Free draft"}</button>
           </div>
+          {!count && <p className="hint">Add your first {name} photo to make a free draft{config?.canPay === false ? "" : " or seal the report"}.</p>}
+          <p className="hint">Saved in this browser only.{count > 0 && " Download your PDF and email it to yourself."}</p>
           <p className="hint">
             {paid ? "This home is paid for. Seal as often as you need."
               : config && !config.canPay ? "Sealing isn't switched on yet. You can still download a draft."
@@ -264,14 +325,14 @@ export const HomePage = ({ id, config }: { id: string; config: Config | null }) 
               </section>
             );
           })}
-          <button className="new-room" onClick={() => change((h) => ({ ...h, rooms: [...h.rooms, newRoom("New room")] }))}><PlusIcon size={18} />Add a room</button>
+          <button className="new-room" onClick={() => { const room = newRoom("New room"); change((h) => ({ ...h, rooms: [...h.rooms, room] })); }}><PlusIcon size={18} />Add a room</button>
         </div>
       </div>
 
       {viewing && (
         <Viewer
           photo={viewing.photo} onClose={() => setViewing(null)}
-          onRemove={() => { changeRoom(viewing.roomId, (r) => ({ ...r, photos: r.photos.filter((p) => p.id !== viewing.photo.id) })); setViewing(null); }}
+          onRemove={() => removePhoto(viewing.roomId, viewing.photo)}
         />
       )}
       {dialog === "pay" && config && <Pay homeId={id} address={home.address} config={config} saved={() => saving.current} onClose={() => setDialog("")} />}
