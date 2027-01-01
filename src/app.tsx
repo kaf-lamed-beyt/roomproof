@@ -9,7 +9,7 @@ import { HomePage } from "./home";
 import { Homes, NewHome } from "./homes";
 import { Landing } from "./landing";
 import { getConfig } from "./lib/api";
-import { listHomes, loadHome, saveHome } from "./lib/store";
+import { editHome, listHomes, loadHome } from "./lib/store";
 import { countVisit, isCounting, isPrivate } from "./lib/visits";
 import { Overlays, toast } from "./ui";
 
@@ -40,9 +40,8 @@ const takePayment = async () => {
   const id = HOME.exec(location.pathname)?.[1];
   const checkoutId = query.get("checkout_id");
   if (!id || !checkoutId) return;
-  const home = await loadHome(id);
-  if (home) {
-    await saveHome({ ...home, payment: checkoutId });
+  if (await loadHome(id)) {
+    await editHome(id, (home) => ({ ...home, payment: checkoutId }));
     toast("Thanks. Your report is ready to seal.");
   }
   history.replaceState(null, "", `/home/${id}`);
